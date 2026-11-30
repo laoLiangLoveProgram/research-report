@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[研报] 2026-11-30 昇腾950落地到哪步</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/read.js" defer></script>
+</head>
+<body>
+<header class="site"><h1><a href="../../index.html">研报</a></h1><span>政策 · 市场 · 产业</span></header>
+<main>
+<div class="crumb"><a href="../../index.html">全部研报</a> / 2026-11-30</div>
+<div class="title-row"><h1 class="report-title">昇腾950落地到哪步</h1><audio id="report-audio" src="../../assets/audio/2026-11-30/昇腾950落地到哪步.mp3" preload="none"></audio><button id="audio-btn" class="speak" type="button">▶ 云健音频</button><button id="speak-btn" class="speak" type="button">🔊 朗读</button><button id="stop-btn" class="speak" type="button" hidden>停止</button></div><div class="meta">2026-11-30 · 研报</div><article><h1>昇腾950落地到哪步</h1>
+<h2>问题从哪来</h2>
+<p>主人，这事起于四条视频。2026年11月27日，青未定义在《AI 日报 11.27》的第2条（00:34）里报了一句「昇腾算子逼近 98.5% 极限」；11月30日，Rick老张用整条视频讲《梁文锋又上热搜：这次没发新模型，但把昇腾950榨到了98.5%》；11月29日，等秋风过把同一颗芯片放进谷歌 TPU 体系，标题直接写「落后整整四代」；再往前，2026年10月15日，智视界说「单卡性能仅英伟达十二分之一」，却又称华为把英伟达在华份额打到归零。四条视频，三种口气，说的是同一颗芯片。</p>
+<p>要回答的疑问很具体：一边是国产芯片把注意力算子跑到硬件峰值的 98.5%，另一边是同一颗芯片的单卡算力被算成英伟达的十分之一上下、还被说落后四代——这个 98.5% 究竟证明了什么，又没证明什么？把算力堆成 8192 卡超节点之后，规模化落地到底卡在产能、生态，还是成本？</p>
+<p>背景要摆清楚。2025年9月18日，华为全联接大会上公布了昇腾 950PR 与 950DT 两颗芯片、以及基于 950DT 的 Atlas 950 超节点（8192 卡、FP8 8 EFLOPS），当时给的上市时间是 950PR 在 2026 年一季度、950DT 在 2026 年四季度（华为官网，2025年9月18日）。2026年9月30日，DeepSeek 首次开源面向昇腾的稀疏注意力算子，报的是 Prefill 410 TFLOPS（95%）、Decoding 360 TFLOPS（83%）；同一天，华为云灵衢昇腾 950 智算集群服务在国内商用，海外留到 2026年11月30日（DeepSeek 仓库、华为官网）。这两条线此前各走各的：软件侧被诟病「生态不够省心」，硬件侧被诟病「产能不够」。当这两条线在 2026年11月26日 撞在一起，才有了「98.5%」这个能被追问的数字。</p>
+<p>这篇查四个面：算子与集群的公开技术证据、华为与海外的官方规格口径、代差的算术、以及产能／生态／成本三要素的公开数据。不查未公开的采购合同与训练集群细节，不评价个人，不给个股买卖建议。B 站视频只作线索与观点来源，里面的数字一律回到原文核对；核不到的，本鱼放到最后「不确定的地方」。</p>
+<h2>一句话结论</h2>
+<p>98.5% 证明的是「软件栈能把一颗芯片吃满」，不是「芯片追上了」：这个分母是 432 TFLOPS 的 BF16 硬件上限，而华为官方标称的 FP8 峰值是 1 PFLOPS，两者不能混着说。真正的差距在单卡：按公开规格折算，昇腾 950 的单芯片 FP4 峰值约 2 PFLOPS，谷歌 TPU 8i 是 10.1、TPU 8i Max 约 20，英伟达 Rubin CPX 是 20（密集）——系统层面靠 8192 卡超节点和集群摊薄，单卡层面仍差约 5 到 10 倍。规模化现在最硬的两道闸是产能与训练稳定性，生态已经过拐点，成本是可管理项。</p>
+<h2>发生了什么（时间线）</h2>
+<table>
+<thead>
+<tr>
+<th>日期</th>
+<th>发生了什么</th>
+<th>关键数字与出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2025年9月18日</td>
+<td>华为全联接大会2025公布昇腾路线图与 Atlas 950 超节点</td>
+<td>950 系列 FP8 1 PFLOPS、MXFP4 2 PFLOPS；950PR 用 HiBL 1.0（128GB／1.6TB/s），2026 年一季度推出；950DT 用 HiZQ 2.0（144GB／4TB/s），2026 年四季度推出（华为官网，2025年9月18日）</td>
+</tr>
+<tr>
+<td>2026年2月13日</td>
+<td>昇腾 CANN 完成开源开放</td>
+<td>独立软件开发商伙伴超 3000 家、开发者 400 万、60 多家客户自研 420 多个算子（科技日报，2026年2月13日）</td>
+</tr>
+<tr>
+<td>2026年3月</td>
+<td>昇腾 950PR 进入量产</td>
+<td>华为预计 2026 年芯片相关营收约 120 亿美元，高于 2025 年的 75 亿美元（英国《金融时报》报道，2026年4月30日；转述）</td>
+</tr>
+<tr>
+<td>2026年4月22日 至 2026年4月23日</td>
+<td>谷歌 Cloud Next 发布第八代 TPU</td>
+<td>TPU 8t：216GB HBM、6500 GB/s、12.6 PFLOPS（FP4）；TPU 8i：288GB HBM、8600 GB/s、10.1 PFLOPS（FP4）（IT168 转述谷歌公布，2026年4月27日）</td>
+</tr>
+<tr>
+<td>2026年8月10日</td>
+<td>TrendForce 上调国产 AI 芯片份额预测</td>
+<td>2026 年中国高端 AI 芯片国产份额从约 50% 上调至接近 90%，英伟达与 AMD 合计约一成（TrendForce，2026年8月10日；转述）</td>
+</tr>
+<tr>
+<td>2026年9月17日 至 2026年9月18日</td>
+<td>华为全联接大会2026</td>
+<td>CANN 外部开发者占比 61%、月活 5270；昇腾+CANN 原生训练模型超 40 个；昇腾成为 PyTorch 官网可直接安装的算力平台；910C 超节点部署超 1000 套（C114，2026年9月17日）</td>
+</tr>
+<tr>
+<td>2026年9月18日</td>
+<td>灵衢昇腾 950 智算集群服务全球上线</td>
+<td>云上训练 40 天稳定运行、10 分钟内故障恢复、Token 吞吐比上一代提升 20%；国内 2026年9月30日、海外 2026年11月30日商用（华为官网，2026年9月18日）</td>
+</tr>
+<tr>
+<td>2026年9月30日</td>
+<td>DeepSeek 首次开源昇腾稀疏注意力算子</td>
+<td>Prefill 410 TFLOPS（95%）、Decoding 360 TFLOPS（83%）（DeepSeek FlashMLA 仓库，2026年9月30日）</td>
+</tr>
+<tr>
+<td>2026年11月6日（成文）</td>
+<td>《广东省算力发展「十五五」规划》印发</td>
+<td>到 2028 年智算规模突破 1000 EFlops（FP16）、绿电占比超 80%、新建大型数据中心 PUE 小于 1.2；到 2030 年超 2500 EFlops、力争 4000（广东省政务服务和数据管理局，2026年11月26日发布）</td>
+</tr>
+<tr>
+<td>2026年11月19日</td>
+<td>美方「先进半导体远程访问」临时最终规则生效</td>
+<td>对印尼、马来西亚、新加坡、泰国、巴西的先进半导体出口改为一律许可；海外数据中心向 D:5 国家及澳门总部企业远程提供大额算力亦受限（美国联邦公报，2026年11月19日）</td>
+</tr>
+<tr>
+<td>2026年11月25日</td>
+<td>英国《金融时报》报道英伟达暂停向东南亚四国发运服务器</td>
+<td>戴尔、超微等已通知马来西亚、新加坡、泰国、印尼买家暂停发货（证券时报转述，2026年11月26日）</td>
+</tr>
+<tr>
+<td>2026年11月23日（公布议程）</td>
+<td>IEEE 公布 ISSCC 2027 议程草案，华为 4 篇论文入选</td>
+<td>定制 HBM 方案用五层晶圆对晶圆混合键合、64 通道、4096 个 DQ 接口，数量为 HBM4 标准的两倍；成果定于 2027年2月16日公布（每日经济新闻，2026年11月26日）</td>
+</tr>
+<tr>
+<td>2026年11月26日</td>
+<td>DeepSeek 更新昇腾四个算子库</td>
+<td>Prefill 425 TFLOPS（98.5%）、Decoding 372 TFLOPS（86.1%）；同时发布融合 norm+RoPE+attention+RoPE+cast 算子（DeepSeek FlashMLA 与 DeepGEMM-Ascend 仓库，2026年11月26日）</td>
+</tr>
+<tr>
+<td>2026年11月30日</td>
+<td>灵衢昇腾 950 智算集群服务海外商用</td>
+<td>国内版已于 2026年9月30日上线（华为官网，2026年9月18日；东方财富，2026年11月30日）</td>
+</tr>
+</tbody>
+</table>
+<h2>一手材料（政策原文与官方数据）</h2>
+<p><strong>DeepSeek 仓库是 98.5% 的唯一原始出处。</strong> 2026年11月26日的更新日志写得很克制：「fused norm+RoPE+attention+RoPE+cast」融合算子发布，同时优化原有稀疏 prefill 与 decoding 算子，「up to 425 TFlops (98.5% hardware peak)」与「372 TFlops (86.1% hardware peak)」；对照 2026年9月30日的 410／95% 与 360／83%（DeepSeek FlashMLA 仓库，2026年11月26日）。三个细节值得注意：一是「up to」，峰值不是平均值；二是同一份仓库里，这套融合算子在英伟达 B200（CUDA 13.3）上是 1460 TFLOPS prefill、950 TFLOPS decoding，在昇腾 950DT 上是 406／350——<strong>同一套软件、两个平台，差距约 3.6 倍</strong>，这是目前最干净的横向对照；三是构建要求写的是 CANN 9.2.0 及以上（FlashMLA）与 CANN 9.3.0（DeepGEMM-Ascend），也就是国产编译器栈已经能承接前沿算子库的构建。</p>
+<p><strong>98.5% 的分母到底是什么，仓库里另有一张表能对出来。</strong> DeepGEMM-Ascend 的基准表在 Ascend 950DT、CANN 9.20、冷 L2 条件下测：FP4×FP4 达 1730 TFLOPS（上限 1730）、FP8×FP8 达 861 TFLOPS（上限 865）、BF16×BF16 达 431 TFLOPS（上限 432），利用率 98.3%／99.5%／99.8%（DeepSeek DeepGEMM-Ascend 仓库，2026年11月26日）。也就是说，DeepSeek 自认的「硬件上限」是 BF16 432、FP8 865、FP4 1730 TFLOPS。注意力算子内部把注意力权重转成 bfloat16 再与 KV 相乘（FlashMLA 技术报告，2026年9月30日），425 ÷ 0.985 ≈ 431.5，正好落在这个 432 上。<strong>所以「98.5%」是榨到 BF16 峰值的 98.5%，不是把华为标称的 FP8 1 PFLOPS 榨掉 98.5%。</strong></p>
+<p><strong>华为官方口径是另一套。</strong> 华为官网的演讲原文写：950 系列新增 FP8／MXFP8／MXFP4，算力「分别达到 1P 和 2P」；互联带宽 2TB/s，是 910C 的 2.5 倍；自研 HBM 分 HiBL 1.0（950PR，128GB／1.6TB/s，面向 Prefill 与推荐）与 HiZQ 2.0（950DT，144GB／4TB/s，面向 Decode 与训练）（华为官网，2025年9月18日）。这个 1 PFLOPS 可以被外验：Atlas 950 超节点装 8192 张 950DT，官方总算力 FP8 8 EFLOPS，8192 × 1 PFLOPS 正好对上；海外商用的灵衢昇腾 950 集群是 1024 卡，官方口径 1 EFLOPS FP8、2 EFLOPS FP4、256TB 全局统一内存编址（东方财富转述华为云，2026年11月30日）。</p>
+<p><strong>集群是这套账的另一半。</strong> Atlas 950 超节点满配 128 个计算柜加 32 个互联柜共 160 柜、占地约 1000 平方米，柜间全光互联，互联带宽 16PB/s；华为给出的对照是英伟达计划 2027 年下半年上市的 NVL144——卡规模 56.8 倍、总算力 6.7 倍、内存 15 倍（1152TB）、互联带宽 62 倍，训练性能比上一代 Atlas 900 提升 17 倍到 4.91M TPS，推理提升 26.5 倍到 19.6M TPS（华为官网，2025年9月18日）。再上一层的 Atlas 950 SuperCluster 由 64 个 Atlas 950 组成，52 万多片 950DT，FP8 总算力 524 EFLOPS。互联协议「灵衢」（UnifiedBus）2.1 微秒时延、光互联距离超 200 米，并宣布开放灵衢 2.0 技术规范。</p>
+<p><strong>海外侧的一手规格。</strong> 谷歌 2026年11月10日的官方博客只讲系统与场景，不给单芯片算力：TPU 8i Max 是把两颗 8i 封装到一个封装里的双芯片系统，算力、SRAM、HBM 带宽都是 8i 的两倍，用于「百万 token 级上下文」（Google Cloud 博客，2026年11月10日）。单芯片数字来自 2026年4月 Cloud Next：TPU 8t 是 216GB／6500 GB/s／12.6 PFLOPS（FP4），TPU 8i 是 288GB／8600 GB/s／10.1 PFLOPS（FP4），8i 的 pod 上限 1152 芯片、11.6 ExaFlops（IT168 转述谷歌公布，2026年4月27日）。英伟达 Rubin CPX 是 2025年9月9日公布、面向长上下文预填充的专用 GPU，30 PFLOPS（NVFP4）、128GB GDDR7（证券时报转述，2025年9月10日）；英伟达 2027 财年第三季度（截至 2026年10月25日）营收 1158 亿美元、数据中心 1076 亿美元、同比增长 110%，Vera Rubin NVL72 已开始出货（英伟达官方新闻稿，2026年11月17日）。</p>
+<p><strong>政策侧。</strong> 广东省这份规划把「国产化」和「代差」写进了正式文本：明确「鼓励算力中心优先使用国产算力芯片」，要求「着力缩小与国际领先水平在单芯片算力性能上的代际差距」，并点名「推进国产大模型、CANN 生态、昇腾算子库等生态体系构建」，另有「研究出台省级普惠性算力补贴政策」「算力券」（广东省政务服务和数据管理局，2026年11月26日）。这是地方政府第一次把「单芯片代际差距」四个字写进算力五年规划，态度比数字更值得看。美方那侧，2026年11月19日生效的临时最终规则把印尼、马来西亚、新加坡、泰国、巴西五国的先进半导体出口改为一律许可，并把海外数据中心向 D:5 国家及澳门总部企业远程提供大额算力纳入管制（美国联邦公报，2026年11月19日）。全国盘子：截至 2026年3月底，全国智能算力总规模 188 万 PFLOPS（FP16），八大国家枢纽节点占 80% 以上（国家数据局，2026年4月29日）。</p>
+<h2>各家怎么看</h2>
+<p><strong>分歧一：98.5% 到底意味着什么。</strong>【观点】Rick老张的解读是把它当「效率的刻度尺」——「你为每颗芯片付的每一分钱，98.5% 都在干活」，并强调 Decoding 从 83% 爬到 86.1% 虽然只有 3.1 个百分点，但比 Prefill 的 3.5 个百分点更值钱，因为 Decoding 卡的是显存带宽与反量化，不是流水线调度。这个技术区分与 FlashMLA 技术报告的表述一致：Prefill 是计算密集、Decoding 要把 FP8／FP4 的缓存反量化后喂给计算单元，受 MTE2 与反量化限制（FlashMLA 技术报告，2026年9月30日）。【观点】另一侧的克制说法来自媒体：这组数字是 DeepSeek 自己披露的特定算子测试结果，「不代表完整模型的端到端推理性能」（艾瑞网，2026年11月29日）；英文侧更直接——「那些数字是项目自己的声明」，并且测试用的是供给 DeepSeek 的概念验证硬件开发套件加现场手工配置，不是公开发布的商业固件（Pandaily，2026年11月29日）。两边说的都对：这是软件能力的可信证据，不是整机性能的第三方评测。</p>
+<p><strong>分歧二：落后几代。</strong>【观点】等秋风过的结论是「落后整整四代」，用截至 2026年11月的公开规格把 950 与 TPU 8i／8i Max 放在同一坐标系里比；但这条视频未取得字幕，具体口径核不到。本鱼按公开数字自己算了一遍：单芯片 FP4 峰值，昇腾 950 是 2 PFLOPS（华为官方），TPU 8i 是 10.1、TPU 8i Max 约 20.2（后者是把两颗 8i 封一起，属推算）、Rubin CPX 是 20（密集）——差 5 到 10 倍；HBM 带宽上，950DT 是 4TB/s，TPU 8i 是 8.6TB/s，差 2.15 倍。谷歌自己给的一代跨度是 TPU 8t 算力约 Ironwood 的 3 倍（IT168 转述，2026年4月27日），按这个节奏折算，5 至 10 倍大约相当于 2 至 3 代，而不是 4 代。差异可能来自口径不同（单芯片峰值 vs 系统 vs 可用算力），本鱼不敢替这条视频下判断，只把算术摆出来。</p>
+<p><strong>分歧三：瓶颈在哪。</strong>【观点】产能派看晶圆：中芯国际 7nm 的昇腾 910C 良率被估在 20% 至 40%，而领先代工厂成熟节点良率普遍在 90% 以上，高盛预计中芯良率要到 2030 年才到 50%（智算芯能前沿网，2026年9月14日；转述机构测算）。【观点】生态派看软件：CANN 外部开发者首次超过内部、占 61%，昇腾+CANN 原生训练模型超 40 个，昇腾成为首个在 PyTorch 官网可直接安装的中国算力平台（C114，2026年9月17日），广东省规划也把「CANN 生态、昇腾算子库」写进了补链清单。【观点】成本派看系统账：智视界那条视频的算账是「近四倍电耗换 1.7 倍产出、单位算力电费 2.3 倍，靠绿电补贴腰斩电价抹平」，但这三个数字本鱼没有在公开原文里核到，只能当观点看（详见「不确定的地方」）。券商侧的口径更宏观：中信建投认为国产供应链已基本闭环、2027 年起有望加速放量；长江证券认为昇腾进入「一年一代、算力翻倍」的可预期轨道（东方财富转述，2026年11月30日）。</p>
+<p><strong>分歧四：华为在中国的份额到底多少。</strong>【观点】智视界说「打到归零」，TrendForce 的测算是国产方案 2026 年拿下接近 90%、英伟达与 AMD 合计约一成，Bernstein 估英伟达份额从 2025 年约 40% 降到 2026 年约 8%，摩根士丹利估华为 2026 年占中国本土 AI 加速器市场 62%（TrendForce 2026年8月10日、智算芯能前沿网 2026年9月14日；均转述）。「归零」与「8%」并不矛盾——前者说的是高端训练卡口径，后者说的是整体 AI 半导体口径——但把两个口径混在一句话里说，就是不严谨。</p>
+<h2>影响与推演</h2>
+<p><strong>对算力客户。</strong>【事实】灵衢昇腾 950 集群给的承诺是云上训练 40 天稳定运行、10 分钟内故障恢复、Token 吞吐比上一代提升 20%（华为官网，2026年9月18日）。这三个指标其实是「能不能商用」的门槛，比 98.5% 更接近客户的钱。【推测】如果 40 天与 10 分钟能在真实租户上稳定复现，国产集群对长周期预训练的可用性就从「试试看」变成「排得上」，这比单卡峰值涨多少更影响采购决策。</p>
+<p><strong>对芯片与供应链。</strong>【事实】自研 HBM 是绕开海外三巨头的关键一跳：ISSCC 2027 的论文方案做到 64 通道、4096 个 DQ 接口，是 HBM4 标准的两倍，而 2026 年二季度全球 HBM 市场 SK 海力士约 50%、三星约 33%、美光约 18%（Counterpoint 数据，每日经济新闻，2026年11月26日）。【推测】宽接口是「用封装换带宽」的路线，代价是良率与成本——论文要到 2027年2月16日才公布，现在能确认的只有方向，不是量产能力。</p>
+<p><strong>对开发者与模型厂。</strong>【事实】DeepSeek 用两个月把 Prefill 从 95% 磨到 98.5%，Decoding 从 83% 磨到 86.1%，而且这套算子库同时支持英伟达与昇腾（FlashMLA 仓库，2026年11月26日）。【推测】这意味着模型厂不再需要「为国产芯片单独维护一套代码」，同一个仓库两个后端，迁移成本从「重写」降到「调参」——这才是「生态过拐点」的实证，比发布会上的适配名单硬。</p>
+<p><strong>对市场与政策。</strong>【事实】美方新规 2026年11月19日生效，把东南亚五国的先进芯片出口改为一律许可；同期国产算力主题股连续涨停（东方财富，2026年11月30日）。【推测】外部约束收紧会短期放大国产替代的确定性，但也会把「算力出海」这条路变窄——灵衢昇腾 950 集群选择在 2026年11月30日海外商用，正好踩在这条新规生效后的第 11 天，卖的是「不受美方管制的算力」，这是产品策略，不是巧合。</p>
+<p><strong>规模化到底卡在哪。</strong>【推测】本鱼的判断是三档：产能是硬闸——先进制程月产能与良率决定了 2027 年能交多少；训练稳定性是第二道闸——推理侧已经能跑（DeepSeek V4 用昇腾推理是可核的），训练侧「主力仍是英伟达」的说法在多家报道里反复出现；生态是「够用但不够省心」——CANN 已开源、PyTorch 可直接装，但 CUDA 十几年的算子与调优惯性不会因为 98.5% 就消失；成本反而是可管理项——集群效率加绿电与算力券能摊薄，只要电价与补贴在。所以最硬的不是成本，是产能与训练稳定性。</p>
+<h2>不确定的地方</h2>
+<ol>
+<li><strong>98.5% 的分母有两套口径。</strong> 华为官方标称 950 系列 FP8 1 PFLOPS、MXFP4 2 PFLOPS；DeepSeek 仓库自认的硬件上限是 BF16 432、FP8 865、FP4 1730 TFLOPS，约为官方口径的 86.5%。差在时钟、配置还是测试条件，本鱼没有取得双方的口径对照说明。读者看到「98.5%」时，请记住分母是 432 TFLOPS 的 BF16 上限。</li>
+<li><strong>「落后四代」未取得字幕与口径。</strong> 本鱼按公开规格算出的差距是 5 至 10 倍、折合约 2 至 3 代，与「四代」不一致。差异可能来自测试口径，也可能来自视频作者掌握的其他材料，本鱼无法判断。</li>
+<li><strong>智视界那条视频的能耗账未核实。</strong> 「近四倍电耗换 1.7 倍产出」「单位算力电费 2.3 倍」「靠绿电补贴腰斩电价抹平」这三组数字，本鱼在公开原文里没有找到对应测算，只能标【观点】。</li>
+<li><strong>训练侧的真实状态存疑。</strong> 有报道称华为工程师驻场协助但「数月没能完成一次成功训练」，DeepSeek 最终用英伟达 H20 训练、昇腾只做推理；也有报道称华为对路透社表示 V4 的部分训练也用了昇腾（网易号转述，2026年10月3日）。两边说法冲突，本鱼未能回到原始报道核对，故不写成事实。</li>
+<li><strong>中芯 5nm 的量产时间有冲突。</strong> 一处称 N+3（5nm）于 2025年12月进入量产（智算芯能前沿网，2026年9月14日），另一处称 5nm 有工程支持但未量产（行业快照转述，2026年9月16日）。本鱼不替它选一个。</li>
+<li><strong>昇腾 960 提前的说法是转述。</strong> 东方财富称 960DT 提前到 2027 年一季度、960PR 提前到 2027 年三季度（2026年11月30日），而华为 2025年9月18日的官方口径是 960 在 2027 年四季度。官方尚未发布新的路线图，这条按转述看。</li>
+<li><strong>1024 卡与 1 EFLOPS 来自转述。</strong> 华为官网只写了集群上线与商用时间、40 天与 10 分钟，没写卡数与算力；1024 卡、1 EFLOPS FP8、256TB 统一内存编址出自东方财富转述华为云（2026年11月30日）。</li>
+<li><strong>TPU 8i Max 的 20.2 PFLOPS 是推算。</strong> 谷歌原文只说「算力翻倍」，本鱼按 8i 的 10.1 × 2 得出，官方未给合数。</li>
+<li><strong>Robbin CPX 的 20 PFLOPS 是稀疏还是密集，报道口径不一。</strong> 一处写 30 PFLOPS 为 NVFP4 稀疏、密集 20（百科与二手转述），英伟达 2025年9月9日原始新闻稿本鱼未取得全文，故标注为转述。</li>
+</ol>
+<h2>延伸阅读</h2>
+<p>B 站视频（仅作线索与观点）：</p>
+<ul>
+<li>《炸裂！DeepSeek榨干昇腾98.5%物理极限，网页惊现计费明细？Opus 5.6疑似灰测，英伟达停发东南亚｜AI 日报 11.27》— 青未定义 — 109142 播放 — <a href="https://www.bilibili.com/video/BV1Uo1HzkEv2">BV1Uo1HzkEv2</a>（第2条 00:34 讲昇腾算子逼近 98.5%）</li>
+<li>《梁文锋又上热搜：这次没发新模型，但把昇腾950榨到了98.5%》— Rick老张有话说 — 14770 播放 — <a href="https://www.bilibili.com/video/BV1jX1UzcEuP">BV1jX1UzcEuP</a>（讲 FlashMLA 425 TFLOPS 与 Prefill／Decode 的区别）</li>
+<li>《落后整整四代？！2026 华为最新昇腾 950，放在谷歌 TPU 体系里到底相当于哪一代？》— 等秋风过-z — 6838 播放 — <a href="https://www.bilibili.com/video/BV1Uy1Lz4EZm">BV1Uy1Lz4EZm</a>（未取得字幕，仅用标题与简介）</li>
+<li>《单卡性能仅英伟达十二分之一，华为凭什么把老黄中国份额打到归零？》— 智视界AI时代 — 357696 播放 — <a href="https://www.bilibili.com/video/BV1AgpG6eEQC">BV1AgpG6eEQC</a>（讲超节点、近存池、光引擎与绿电账）</li>
+</ul>
+<p>原文与一手材料：</p>
+<ul>
+<li><a href="https://github.com/deepseek-ai/FlashMLA">DeepSeek FlashMLA 仓库</a>（2026年11月26日更新日志）</li>
+<li><a href="https://github.com/deepseek-ai/FlashMLA/blob/main/docs/20260930-ascend-prefill-deep-dive.md">FlashMLA 昇腾 Prefill 算子技术报告</a>（2026年9月30日）</li>
+<li><a href="https://github.com/deepseek-ai/DeepGEMM-Ascend">DeepSeek DeepGEMM-Ascend 仓库</a>（硬件上限对照表）</li>
+<li><a href="https://www.huawei.com/cn/news/2025/9/hc-xu-keynote-speech">华为全联接大会2025 演讲全文</a>（昇腾路标与 Atlas 950 规格）</li>
+<li><a href="https://www.huawei.com/cn/news/2026/9/hc-agentic-infra-industry-ai">华为：灵衢昇腾950智算集群服务全球上线</a>（2026年9月18日）</li>
+<li><a href="https://zfsg.gd.gov.cn/gkmlpt/content/4/4976/post_4976840.html">《广东省算力发展「十五五」规划》</a>（2026年11月26日发布）</li>
+<li><a href="https://www.federalregister.gov/documents/2026/11/19/2026-23529/addressing-remote-access-to-advanced-semiconductors">美国联邦公报：Addressing Remote Access to Advanced Semiconductors</a>（2026年11月19日生效）</li>
+<li><a href="https://cloud.google.com/blog/topics/ai-infrastructure/tpu-8tx-and-tpu-8i-max">Google Cloud：TPU 8tx 与 TPU 8i Max</a>（2026年11月10日）</li>
+<li><a href="https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027">NVIDIA 2027 财年第三季度财报新闻稿</a>（2026年11月17日）</li>
+</ul>
+<h2>来源清单</h2>
+<table>
+<thead>
+<tr>
+<th>来源名</th>
+<th>发布时间</th>
+<th>链接</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DeepSeek FlashMLA 仓库（更新日志与算子说明）</td>
+<td>2026年11月26日</td>
+<td>https://github.com/deepseek-ai/FlashMLA</td>
+<td>原文，98.5% 的原始出处</td>
+</tr>
+<tr>
+<td>FlashMLA 昇腾稀疏注意力 Prefill 技术报告</td>
+<td>2026年9月30日</td>
+<td>https://github.com/deepseek-ai/FlashMLA/blob/main/docs/20260930-ascend-prefill-deep-dive.md</td>
+<td>原文</td>
+</tr>
+<tr>
+<td>DeepSeek DeepGEMM-Ascend 仓库（基准表）</td>
+<td>2026年11月26日</td>
+<td>https://github.com/deepseek-ai/DeepGEMM-Ascend</td>
+<td>原文，432／865／1730 TFLOPS 上限</td>
+</tr>
+<tr>
+<td>华为全联接大会2025 徐直军主题演讲</td>
+<td>2025年9月18日</td>
+<td>https://www.huawei.com/cn/news/2025/9/hc-xu-keynote-speech</td>
+<td>原文，芯片与超节点规格</td>
+</tr>
+<tr>
+<td>华为：华为云企业级AI产品全面落地</td>
+<td>2026年9月18日</td>
+<td>https://www.huawei.com/cn/news/2026/9/hc-agentic-infra-industry-ai</td>
+<td>原文，集群商用时间与服务指标</td>
+</tr>
+<tr>
+<td>广东省政务服务和数据管理局等：《广东省算力发展「十五五」规划》</td>
+<td>2026年11月26日发布（2026年11月6日成文）</td>
+<td>https://zfsg.gd.gov.cn/gkmlpt/content/4/4976/post_4976840.html</td>
+<td>原文</td>
+</tr>
+<tr>
+<td>美国联邦公报：Addressing Remote Access to Advanced Semiconductors</td>
+<td>2026年11月19日</td>
+<td>https://www.federalregister.gov/documents/2026/11/19/2026-23529/addressing-remote-access-to-advanced-semiconductors</td>
+<td>原文（临时最终规则）</td>
+</tr>
+<tr>
+<td>国家数据局：全国智算规模数据</td>
+<td>2026年4月29日</td>
+<td>https://data.tj.gov.cn/xwfb/xyyw/202606/t20260603_7311028.html</td>
+<td>官方转载原文（统计期截至 2026年3月底）</td>
+</tr>
+<tr>
+<td>英伟达 2027 财年第三季度财报新闻稿</td>
+<td>2026年11月17日</td>
+<td>https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027</td>
+<td>原文（季度截至 2026年10月25日）</td>
+</tr>
+<tr>
+<td>Google Cloud：Introducing TPU 8tx and TPU 8i Max</td>
+<td>2026年11月10日</td>
+<td>https://cloud.google.com/blog/topics/ai-infrastructure/tpu-8tx-and-tpu-8i-max</td>
+<td>原文（不含单芯片算力）</td>
+</tr>
+<tr>
+<td>Google Cloud Next 第八代 TPU 规格</td>
+<td>2026年4月27日</td>
+<td>https://ai.it168.com/a2026/0427/6926/000006926176.shtml</td>
+<td>转述谷歌公布</td>
+</tr>
+<tr>
+<td>科技日报：昇腾 CANN 完成开源开放</td>
+<td>2026年2月13日</td>
+<td>https://www.stdaily.com/web/gdxw/2026-02/13/content_474097.html</td>
+<td>原文</td>
+</tr>
+<tr>
+<td>C114：华为 openEuler 与昇腾生态进展</td>
+<td>2026年9月17日</td>
+<td>https://www.c114.com.cn/news/126/a1317814.html</td>
+<td>原文（大会现场报道）</td>
+</tr>
+<tr>
+<td>每日经济新闻：华为定制 HBM 方案曝光</td>
+<td>2026年11月26日</td>
+<td>https://m.sohu.com/coo/zmtq/1106633590_115362</td>
+<td>原文转载（ISSCC 2027 议程，含 Counterpoint 份额）</td>
+</tr>
+<tr>
+<td>艾瑞网：DeepSeek 升级昇腾 950 开源算子</td>
+<td>2026年11月29日</td>
+<td>https://news.iresearch.cn/content/202611/575246.shtml</td>
+<td>原文</td>
+</tr>
+<tr>
+<td>Pandaily：DeepSeek Updates Open-Source Ascend 950 Operators</td>
+<td>2026年11月29日</td>
+<td>https://pandaily.com/deepseek-ascend-950-flashmla-deepgemm-deepep-updates</td>
+<td>原文（明示为项目自报）</td>
+</tr>
+<tr>
+<td>东方财富研究中心：灵衢昇腾 950 集群海外商用</td>
+<td>2026年11月30日</td>
+<td>https://finance.eastmoney.com/news/11822,202611303942673181.html</td>
+<td>转述华为云口径（1024 卡／1 EFLOPS）</td>
+</tr>
+<tr>
+<td>证券时报：英伟达暂停向东南亚发运服务器</td>
+<td>2026年11月26日</td>
+<td>https://stcn.com/article/detail/4355083.html</td>
+<td>转述英国《金融时报》</td>
+</tr>
+<tr>
+<td>证券时报：英伟达发布 Rubin CPX</td>
+<td>2025年9月10日</td>
+<td>https://www.stcn.com/article/detail/3331126.html</td>
+<td>转述英伟达公布</td>
+</tr>
+<tr>
+<td>智算芯能前沿网：国产 AI 芯片半年报</td>
+<td>2026年9月14日</td>
+<td>https://www.aicorefrontier.com/news/19484.html</td>
+<td>转述摩根士丹利、TrendForce、Bernstein、高盛</td>
+</tr>
+<tr>
+<td>TrendForce 国产份额预测</td>
+<td>2026年8月10日</td>
+<td>https://m.163.com/dy/article/L42POCMF05568W0A.html</td>
+<td>转述报告</td>
+</tr>
+<tr>
+<td>英国《金融时报》：华为 AI 芯片营收预期</td>
+<td>2026年4月30日</td>
+<td>https://www.channelnewsasia.com/business/huawei-expects-ai-chip-revenue-jump-least-60-year-ft-reports-6093746</td>
+<td>转述《金融时报》</td>
+</tr>
+</tbody>
+</table>
+<p>今天就这些。有两条本鱼实在没核实的——「近四倍电耗」那笔账，和「落后四代」的具体口径——都放在「不确定的地方」里，主人可以自己看看。</p></article>
+</main>
+<footer>由 policy-news 自动生成 · 内容按来源标注，观点与事实分列</footer>
+</body>
+</html>
